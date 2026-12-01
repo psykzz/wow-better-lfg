@@ -1,4 +1,7 @@
 ignore:
+  - .github
+  - .luacheckrc
   - README.md
   - logo.svg
   - logo.png
+  - tests

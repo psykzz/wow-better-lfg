@@ -505,6 +505,30 @@ local function hookResultListUpdate(frame, scrollBox)
     end)
 end
 
+local function hookPlayerInvites()
+    hooksecurefunc("LFGBrowseSearchEntry_Init", function(entry)
+        if entry.betterLFGFiltersInviteHooked then
+            return
+        end
+        entry.betterLFGFiltersInviteHooked = true
+        entry:HookScript("OnClick", function(self, button)
+            if button ~= "LeftButton" or not IsShiftKeyDown() or not self.resultID then
+                return
+            end
+
+            local resultInfo = C_LFGList.GetSearchResultInfo(self.resultID)
+            if not resultInfo or resultInfo.numMembers ~= 1 or resultInfo.hasSelf or resultInfo.isDelisted then
+                return
+            end
+
+            local _, invite = LFGBrowseUtil_GetInviteActionForResult(self.resultID)
+            if invite then
+                invite()
+            end
+        end)
+    end)
+end
+
 local function createFilterMenuItems(rootDescription)
     rootDescription:CreateSpacer()
     rootDescription:CreateTitle("Group requires")
@@ -590,10 +614,10 @@ local function createFilterMenuItems(rootDescription)
     local localizedClassNames = _G.LOCALIZED_CLASS_NAMES_MALE
     for _, classFile in ipairs(getPlayerClassList()) do
         local classFilename = classFile
-        local className = type(localizedClassNames) == "table"
+        local localizedClassName = type(localizedClassNames) == "table"
             and localizedClassNames[classFilename]
             or classFilename
-        rootDescription:CreateCheckbox(className, function()
+        rootDescription:CreateCheckbox(localizedClassName, function()
             return settings.playerClasses[classFilename]
         end, function()
             settings.playerClasses[classFilename] = not settings.playerClasses[classFilename]
@@ -627,6 +651,8 @@ local function install()
         or not scrollBox
         or not optionsButton
         or type(frame.UpdateResultList) ~= "function"
+        or type(_G.LFGBrowseSearchEntry_Init) ~= "function"
+        or type(_G.LFGBrowseUtil_GetInviteActionForResult) ~= "function"
     then
         return false
     end
@@ -642,6 +668,7 @@ local function install()
     end
 
     hookResultListUpdate(frame, scrollBox)
+    hookPlayerInvites()
     installed = true
     browseFrame:UpdateResultList()
     return true
