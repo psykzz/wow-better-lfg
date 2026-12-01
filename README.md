@@ -41,6 +41,10 @@ role-specific **Needs** option if one role was selected. Blizzard's **Show All
 Level Ranges** setting remains in the menu. Group filters only evaluate
 multi-member group listings; player filters only evaluate solo player listings.
 
+Shift-left-click a player listing to invite them, subject to the same group
+permissions as the normal Invite button. Regular clicks continue to select
+listings.
+
 ## Install
 
 1. Place the `BetterLFGFilters` folder in `Interface\AddOns`.
